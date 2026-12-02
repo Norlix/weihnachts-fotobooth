@@ -2574,6 +2574,23 @@ return [
             'name' => 'christmasui[protect_viewer]',
             'value' => $config['christmasui']['protect_viewer'],
         ],
+        'christmasui_kiosk_lock' => [
+            'view' => 'basic',
+            'type' => 'checkbox',
+            'name' => 'christmasui[kiosk_lock]',
+            'value' => $config['christmasui']['kiosk_lock'],
+        ],
+        'christmasui_kiosk_unlock_minutes' => [
+            'view' => 'basic',
+            'type' => 'range',
+            'placeholder' => $defaultConfig['christmasui']['kiosk_unlock_minutes'],
+            'name' => 'christmasui[kiosk_unlock_minutes]',
+            'range_min' => 1,
+            'range_max' => 60,
+            'range_step' => 1,
+            'unit' => 'minutes',
+            'value' => $config['christmasui']['kiosk_unlock_minutes'],
+        ],
         'christmasui_title' => [
             'view' => 'basic',
             'type' => 'input',

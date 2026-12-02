@@ -100,6 +100,11 @@
 
 .dialog--share {
   max-width: min(44rem, calc(100dvw - var(--dialog-spacing) * 2));
+
+  .dialog-button.focused {
+    outline: 0.3rem solid #f1c21b;
+    outline-offset: -0.3rem;
+  }
 }
 
 .dialog-message--share {
@@ -120,6 +125,13 @@
   font-size: 0.95rem;
   opacity: 0.75;
   text-align: center;
+}
+
+.dialog-keyhint {
+  font-size: 0.85rem;
+  opacity: 0.65;
+  text-align: center;
+  padding: 0 var(--dialog-padding) 0.75rem;
 }
 
 .dialog-countdown {

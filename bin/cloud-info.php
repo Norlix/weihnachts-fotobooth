@@ -5,6 +5,7 @@
 require_once __DIR__ . '/../lib/boot.php';
 
 use Photobooth\Service\CloudStorageService;
+use Photobooth\Service\ConfigurationService;
 
 $cloud = CloudStorageService::getInstance();
 if (!$cloud->isEnabled()) {
@@ -13,4 +14,5 @@ if (!$cloud->isEnabled()) {
 }
 
 echo "Manifest   " . $cloud->getManifestUrl() . "\n";
-echo "Slideshow  open christmas/slideshow/index.html with  ?m=<manifest address>\n";
+$portal = (string) ConfigurationService::getInstance()->getConfiguration()['cloud']['portal_url'];
+echo "Slideshow  open christmas/slideshow/index.html with  ?m=<manifest address>" . ($portal !== '' ? "&c=" . rawurlencode($portal) : '') . "\n";

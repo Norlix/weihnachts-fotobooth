@@ -39,6 +39,30 @@ class CloudStorageService
         return self::$instance;
     }
 
+    /**
+     * Location of the picture without the frame. It stays on this device as an archive next to the framed result and is
+     * the version that goes to the cloud storage, so the QR download and the slideshow show the plain picture.
+     */
+    public static function unframedPath(string $file): string
+    {
+        $directory = PathUtility::getAbsolutePath(FolderEnum::DATA->value . '/unframed');
+        if (!is_dir($directory)) {
+            mkdir($directory, 0775, true);
+        }
+
+        return $directory . DIRECTORY_SEPARATOR . $file;
+    }
+
+    /**
+     * Pictures without a frame, for example collages, have no separate unframed copy and are uploaded as they are.
+     */
+    private function uploadSourcePath(string $file): string
+    {
+        $unframed = self::unframedPath($file);
+
+        return is_file($unframed) ? $unframed : FolderEnum::IMAGES->absolute() . DIRECTORY_SEPARATOR . $file;
+    }
+
     public function isEnabled(): bool
     {
         return (bool) $this->config['enabled'] && $this->hasCredentials() && $this->config['endpoint'] !== '' && $this->config['bucket'] !== '';
@@ -282,7 +306,7 @@ class CloudStorageService
 
     private function uploadPhoto(string $file): void
     {
-        $path = FolderEnum::IMAGES->absolute() . DIRECTORY_SEPARATOR . $file;
+        $path = $this->uploadSourcePath($file);
         if (!is_file($path)) {
             return;
         }
@@ -320,7 +344,7 @@ class CloudStorageService
 
     private function uploadShare(string $file): void
     {
-        $path = FolderEnum::IMAGES->absolute() . DIRECTORY_SEPARATOR . $file;
+        $path = $this->uploadSourcePath($file);
         $entry = $this->readState()['files'][$file] ?? null;
         if (!is_file($path) || $entry === null || !isset($entry['sharedKey'])) {
             return;

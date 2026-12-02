@@ -1,0 +1,15 @@
+{
+  "name": "muccenter-fotochallenge",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "deploy": "wrangler deploy",
+    "db:local": "wrangler d1 execute fotochallenge --local --file=schema.sql",
+    "db:remote": "wrangler d1 execute fotochallenge --remote --file=schema.sql",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

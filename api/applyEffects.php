@@ -216,6 +216,12 @@ try {
                     } else {
                         $imageHandler->frameExtend = false;
                     }
+                    // The picture without the frame is kept on this device and is what the cloud storage receives.
+                    $imageHandler->jpegQuality = $config['jpeg_quality']['image'];
+                    if (!$imageHandler->saveJpeg($imageResource, CloudStorageService::unframedPath($vars['singleImageFile']))) {
+                        $imageHandler->addErrorData('Warning: Failed to save the picture without frame.');
+                    }
+
                     $imageResource = $imageHandler->applyFrame($imageResource);
                     if (!$imageResource instanceof \GdImage) {
                         throw new \Exception('Error applying frame to image resource.');

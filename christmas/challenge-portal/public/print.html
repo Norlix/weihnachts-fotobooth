@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="de">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex" />
+        <title>QR-Blätter Foto Challenge</title>
+        <link rel="stylesheet" href="/print.css" />
+    </head>
+    <body>
+        <div class="toolbar">
+            <button id="print" type="button">Drucken oder als PDF sichern</button>
+            <span
+                >Format A4 hochkant. Im Druckdialog "Hintergrundgrafiken" einschalten und Ränder auf "Keine"
+                stellen.</span
+            >
+        </div>
+        <main id="sheets"></main>
+        <script src="/vendor/qrcode.js"></script>
+        <script type="module" src="/print.js"></script>
+    </body>
+</html>

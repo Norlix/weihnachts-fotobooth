@@ -104,6 +104,10 @@ if ($config['ui']['selfie_mode']) {
     <link rel="stylesheet" href="<?=$assetService->getUrl('christmas/ui/christmas-ui.css')?>">
     <script type="module" src="<?=$assetService->getUrl('christmas/ui/christmas-ui.js')?>"></script>
 <?php endif; ?>
+<?php if ($config['christmasui']['kiosk_lock']): ?>
+    <link rel="stylesheet" href="<?=$assetService->getUrl('christmas/ui/christmas-lock.css')?>">
+    <script type="module" src="<?=$assetService->getUrl('christmas/ui/christmas-lock.js')?>"></script>
+<?php endif; ?>
 <?php if ($config['christmasar']['enabled']): ?>
     <script type="module" src="<?=$assetService->getUrl('christmas/ar/christmas-ar.js')?>"></script>
 <?php endif; ?>

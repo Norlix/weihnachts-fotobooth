@@ -1,0 +1,25 @@
+name = "muccenter-fotochallenge"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+[assets]
+directory = "./public"
+run_worker_first = ["/api/*", "/img/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fotochallenge"
+database_id = "71028a39-3598-422c-aa7f-af5ba68c04ef"
+
+# Die Zugangsschlüssel (S3_ACCESS_KEY, S3_SECRET_KEY) und der Admin-Token (ADMIN_TOKEN) stehen nicht hier,
+# sondern als Secrets in Cloudflare beziehungsweise lokal in der Datei .dev.vars.
+[vars]
+S3_ENDPOINT = "https://s3.eu-central-003.backblazeb2.com"
+S3_REGION = "eu-central-003"
+S3_BUCKET = "muccenter-seasonparty-fotochallenge"
+MAX_VOTES_PER_CATEGORY = 3
+MAX_UPLOADS_PER_DEVICE_AND_CATEGORY = 5
+MAX_TOTAL_IMAGES = 600
+MAX_FULL_BYTES = 2500000
+MAX_THUMB_BYTES = 400000
+MAX_CAPTION_LENGTH = 400

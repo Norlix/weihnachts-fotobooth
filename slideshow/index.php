@@ -20,7 +20,9 @@ if ($config['christmasui']['enabled']) {
     // The Christmas slideshow replaces the standard one, the list of pictures comes from the local manifest.
     $source = ($config['slideshowshare']['enabled'] && ($_GET['source'] ?? '') === 'shared') ? 'shared' : 'all';
     $manifest = PathUtility::getPublicPath('api/slideshowManifest.php') . '?source=' . $source;
-    header('location: ' . PathUtility::getPublicPath('christmas/slideshow/index.html') . '?m=' . rawurlencode($manifest) . '&back=' . rawurlencode(PathUtility::getPublicPath('login')));
+    // With the challenge portal the pictures of the photo challenge join the show and every picture shows a voting code.
+    $portal = $config['cloud']['portal_url'] !== '' ? '&c=' . rawurlencode((string) $config['cloud']['portal_url']) : '';
+    header('location: ' . PathUtility::getPublicPath('christmas/slideshow/index.html') . '?m=' . rawurlencode($manifest) . $portal . '&back=' . rawurlencode(PathUtility::getPublicPath('login')));
     exit();
 }
 $assetService = AssetService::getInstance();

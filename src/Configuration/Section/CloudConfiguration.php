@@ -30,6 +30,7 @@ final class CloudConfiguration
                 ->scalarNode('slideshow_endpoint')->defaultValue('')->end()
                 ->scalarNode('slideshow_region')->defaultValue('')->end()
                 ->scalarNode('public_base_url')->defaultValue('')->end()
+                ->scalarNode('portal_url')->defaultValue('')->end()
                 ->append($integer('retention_days', 7, 1, 365))
                 ->append($integer('slideshow_width', 2560, 640, 7680))
                 ->append($integer('slideshow_quality', 85, 40, 100))
