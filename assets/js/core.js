@@ -1328,12 +1328,21 @@ const photoBooth = (function () {
         body.appendChild(text);
     };
 
+    // Confirming right after the dialog opens would catch the key press that took the photo, so answers by key are
+    // ignored for a short moment.
+    const shareDialogKeyGuardMs = 700;
+
     api.shareDialog = {
         element: null,
         timer: null,
+        keyHandler: null,
         close: () => {
             clearInterval(api.shareDialog.timer);
             api.shareDialog.timer = null;
+            if (api.shareDialog.keyHandler !== null) {
+                document.removeEventListener('keydown', api.shareDialog.keyHandler, true);
+                api.shareDialog.keyHandler = null;
+            }
             if (api.shareDialog.element !== null) {
                 api.shareDialog.element.close();
                 api.shareDialog.element.remove();
@@ -1378,6 +1387,11 @@ const photoBooth = (function () {
             progress.appendChild(progressBar);
             element.append(countdown, progress);
 
+            const keyHint = document.createElement('div');
+            keyHint.classList.add('dialog-keyhint');
+            keyHint.textContent = photoboothTools.getTranslation('shareKeyboardHint');
+            element.appendChild(keyHint);
+
             const buttonbar = document.createElement('div');
             buttonbar.classList.add('dialog-buttonbar');
             element.appendChild(buttonbar);
@@ -1386,9 +1400,52 @@ const photoBooth = (function () {
             const noButton = photoboothTools.button.create('shareNo', 'fa fa-times', 'default', 'dialog-');
             buttonbar.append(yesButton, noButton);
 
+            // "No" is preselected, so a second press of the shoot key never shares a picture by accident.
+            let selectedButton = noButton;
+            const select = (button) => {
+                selectedButton = button;
+                yesButton.classList.toggle('focused', button === yesButton);
+                noButton.classList.toggle('focused', button === noButton);
+                button.focus();
+            };
+
+            const openedAt = Date.now();
+            api.shareDialog.keyHandler = (event) => {
+                if (event.ctrlKey || event.metaKey || event.altKey) {
+                    return;
+                }
+                const key = event.key.toLowerCase();
+                const confirmAllowed = !event.repeat && Date.now() - openedAt >= shareDialogKeyGuardMs;
+                if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'tab'].includes(key)) {
+                    select(selectedButton === yesButton ? noButton : yesButton);
+                } else if (key === 'enter' || key === ' ') {
+                    if (confirmAllowed) {
+                        selectedButton.click();
+                    }
+                } else if (key === 'j' || key === 'y') {
+                    if (confirmAllowed) {
+                        yesButton.click();
+                    }
+                } else if (key === 'n') {
+                    if (confirmAllowed) {
+                        noButton.click();
+                    }
+                } else {
+                    return;
+                }
+                event.preventDefault();
+                event.stopPropagation();
+            };
+            document.addEventListener('keydown', api.shareDialog.keyHandler, true);
+
             noButton.addEventListener('click', () => api.shareDialog.close());
             element.addEventListener('cancel', () => api.shareDialog.close());
+            let answered = false;
             yesButton.addEventListener('click', () => {
+                if (answered) {
+                    return;
+                }
+                answered = true;
                 api.shareDialog.close();
                 photoboothTools
                     .ajaxWithCsrf({
@@ -1422,6 +1479,7 @@ const photoBooth = (function () {
             document.body.append(element);
             api.shareDialog.element = element;
             element.showModal();
+            select(noButton);
         }
     };
 

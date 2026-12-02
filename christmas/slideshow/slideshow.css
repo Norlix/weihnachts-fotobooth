@@ -78,3 +78,15 @@ body.idle { cursor: none; }
 #empty small { display: block; margin-top: 3vh; font-size: 2.6vh; opacity: 0.75; }
 #state { position: absolute; z-index: 8; top: 8.5vh; right: 1.5vw; font-size: 1.8vh; padding: 0.6vh 1.4vh; border-radius: 99px; background: rgba(0, 0, 0, 0.45); opacity: 0; transition: opacity 400ms; }
 #state.visible { opacity: 1; }
+
+/* ---------- Challenge column ---------- */
+/* The picture moves to the left to make room for the column with story and voting code. */
+.layer.with-side .frame { padding-right: calc(5vw + 36vh); }
+.side { position: absolute; z-index: 3; right: 3vw; top: 11vh; bottom: 9vh; width: 33vh; display: flex; flex-direction: column; justify-content: flex-end; gap: 1.6vh; text-align: left; }
+.side .kicker { font-size: 1.9vh; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+.side .title { font-size: 3.6vh; font-weight: 600; line-height: 1.15; text-wrap: balance; }
+/* The shadow stands in for vertical padding, which would show the beginning of a clipped line. */
+.side .caption { margin: 1.2vh 0; padding: 0 1.6vh; border-left: 0.5vh solid var(--gold); border-radius: 0 1vh 1vh 0; background: rgba(0, 17, 65, 0.62); box-shadow: 0 0 0 1.2vh rgba(0, 17, 65, 0.62); font-size: 2.3vh; font-weight: 300; line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 13; overflow: hidden; }
+.side .code { align-self: flex-start; width: 28vh; padding: 2vh; border-radius: 1.4vh; background: #fff; color: #001141; text-align: center; box-shadow: 0 1.5vh 4vh rgba(0, 5, 30, 0.55); }
+.side .code svg { display: block; width: 100%; height: auto; }
+.side .code .label { display: block; margin-top: 0.9vh; font-size: 2vh; font-weight: 600; }

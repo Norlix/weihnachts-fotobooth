@@ -185,3 +185,6 @@ if ($config['dev']['loglevel'] > 0) {
 }
 
 date_default_timezone_set((string)$config['ui']['local_timezone']->value);
+
+// Keeps guests inside the booth while the kiosk lock is on, see KioskLockService.
+Photobooth\Service\KioskLockService::getInstance()->guardRequest();

@@ -58,6 +58,7 @@ const LANDMARK = {
 const LABELS = {
     de: {
         none: 'Ohne',
+        ibm: 'Eye-Bee-M',
         santa: 'Mütze',
         claus: 'Weihnachtsmann',
         reindeer: 'Rentier',
@@ -73,6 +74,7 @@ const LABELS = {
     },
     en: {
         none: 'None',
+        ibm: 'Eye-Bee-M',
         santa: 'Hat',
         claus: 'Santa',
         reindeer: 'Reindeer',
@@ -95,6 +97,8 @@ const LOOK_LABELS = {
 
 const FILTERS = [
     { id: 'none', icon: '🚫', parts: [] },
+    // The rebus "Eye Bee M", an eye, a bee and an M above the head.
+    { id: 'ibm', icon: '👁️🐝', parts: ['ibmRebus', 'sparkles'] },
     { id: 'santa', icon: '🎅', parts: ['hat'] },
     { id: 'claus', icon: '🤶', parts: ['hat', 'beard', 'mustache'] },
     { id: 'reindeer', icon: '🦌', parts: ['antlers', 'nose'] },
@@ -151,7 +155,8 @@ const FACE_PARTS = new Set([
     'topHat',
     'carrot',
     'scarf',
-    'starGlasses'
+    'starGlasses',
+    'ibmRebus'
 ]);
 
 const video = document.getElementById('preview--video');
@@ -428,6 +433,9 @@ function start() {
             }
             if (has('starGlasses')) {
                 drawStarGlasses(context, face);
+            }
+            if (has('ibmRebus')) {
+                drawIbmRebus(context, face, now);
             }
             if (has('carrot')) {
                 drawCarrot(context, face);
@@ -919,6 +927,183 @@ function drawStarGlasses(context, face) {
         context.restore();
     }
     context.restore();
+}
+
+/*
+ * Rebus "Eye Bee M" above the head. The three symbols sit side by side along the tilt of the head and bob gently.
+ * size is the edge length of one symbol, every symbol is drawn around its own centre.
+ */
+function drawIbmRebus(context, face, now) {
+    const size = face.width * 0.5;
+    const spacing = face.width * 0.58;
+    const lift = face.width * 0.45;
+    const right = { x: Math.cos(face.angle), y: Math.sin(face.angle) };
+    const symbols = [drawEye, drawBee, drawLetterM];
+
+    symbols.forEach((draw, index) => {
+        const bob = Math.sin(now / 420 + index * 1.7) * size * 0.05;
+        const offset = (index - 1) * spacing;
+        context.save();
+        context.translate(
+            face.forehead.x + face.up.x * (lift + bob) + right.x * offset,
+            face.forehead.y + face.up.y * (lift + bob) + right.y * offset
+        );
+        context.rotate(face.angle);
+        draw(context, size, now);
+        context.restore();
+    });
+}
+
+function drawEye(context, size, now) {
+    const half = size / 2;
+    // A short blink every few seconds, the eye otherwise wanders slowly from side to side.
+    const phase = now % 3200;
+    const open = phase < 140 ? Math.max(0.08, Math.abs(phase - 70) / 70) : 1;
+    const lookX = Math.sin(now / 900) * half * 0.14;
+
+    context.save();
+    context.beginPath();
+    context.moveTo(-half, 0);
+    context.quadraticCurveTo(0, -half * 0.95 * open, half, 0);
+    context.quadraticCurveTo(0, half * 0.95 * open, -half, 0);
+    context.closePath();
+    context.fillStyle = '#ffffff';
+    context.fill();
+    context.save();
+    context.clip();
+    const iris = half * 0.46;
+    const gradient = context.createRadialGradient(lookX, 0, iris * 0.2, lookX, 0, iris);
+    gradient.addColorStop(0, '#78a9ff');
+    gradient.addColorStop(0.6, '#0f62fe');
+    gradient.addColorStop(1, '#002d9c');
+    context.beginPath();
+    context.arc(lookX, 0, iris, 0, Math.PI * 2);
+    context.fillStyle = gradient;
+    context.fill();
+    context.beginPath();
+    context.arc(lookX, 0, iris * 0.45, 0, Math.PI * 2);
+    context.fillStyle = '#001141';
+    context.fill();
+    context.beginPath();
+    context.arc(lookX - iris * 0.3, -iris * 0.32, iris * 0.17, 0, Math.PI * 2);
+    context.fillStyle = '#ffffff';
+    context.fill();
+    context.restore();
+    context.lineJoin = 'round';
+    context.lineWidth = Math.max(2, size * 0.055);
+    context.strokeStyle = '#001141';
+    context.stroke();
+    context.restore();
+}
+
+function drawBee(context, size, now) {
+    const body = { x: 0, y: size * 0.06, rx: size * 0.3, ry: size * 0.2 };
+    const flap = Math.sin(now / 45) * 0.32;
+
+    context.save();
+    context.lineJoin = 'round';
+    context.lineWidth = Math.max(1.5, size * 0.03);
+
+    // Wings sit behind the body and beat quickly.
+    for (const [side, angle] of [
+        [-1, -0.45 - flap],
+        [1, 0.1 + flap]
+    ]) {
+        context.save();
+        context.translate(size * 0.02 + side * size * 0.04, body.y - body.ry * 0.7);
+        context.rotate(angle);
+        context.beginPath();
+        context.ellipse(0, -size * 0.17, size * 0.12, size * 0.2, 0, 0, Math.PI * 2);
+        context.fillStyle = 'rgba(200, 228, 255, 0.78)';
+        context.fill();
+        context.strokeStyle = 'rgba(80, 130, 210, 0.9)';
+        context.stroke();
+        context.restore();
+    }
+
+    context.beginPath();
+    context.moveTo(-body.rx, body.y - size * 0.01);
+    context.lineTo(-body.rx, body.y + size * 0.1);
+    context.lineTo(-body.rx - size * 0.1, body.y + size * 0.045);
+    context.closePath();
+    context.fillStyle = '#161616';
+    context.fill();
+
+    context.save();
+    context.beginPath();
+    context.ellipse(body.x, body.y, body.rx, body.ry, 0, 0, Math.PI * 2);
+    context.fillStyle = '#f1c21b';
+    context.fill();
+    context.clip();
+    context.fillStyle = '#161616';
+    for (const stripeX of [-0.15, -0.01, 0.13]) {
+        context.fillRect(size * stripeX - size * 0.035, body.y - body.ry, size * 0.07, body.ry * 2);
+    }
+    context.restore();
+    context.beginPath();
+    context.ellipse(body.x, body.y, body.rx, body.ry, 0, 0, Math.PI * 2);
+    context.strokeStyle = '#161616';
+    context.stroke();
+
+    const head = { x: size * 0.34, y: body.y - size * 0.01, radius: size * 0.13 };
+    context.beginPath();
+    context.moveTo(head.x + head.radius * 0.2, head.y - head.radius * 0.8);
+    context.quadraticCurveTo(head.x + size * 0.1, head.y - size * 0.3, head.x + size * 0.2, head.y - size * 0.27);
+    context.moveTo(head.x - head.radius * 0.3, head.y - head.radius * 0.9);
+    context.quadraticCurveTo(head.x - size * 0.02, head.y - size * 0.3, head.x + size * 0.04, head.y - size * 0.29);
+    context.stroke();
+    context.beginPath();
+    context.arc(head.x, head.y, head.radius, 0, Math.PI * 2);
+    context.fillStyle = '#161616';
+    context.fill();
+    context.beginPath();
+    context.arc(head.x + head.radius * 0.35, head.y - head.radius * 0.25, head.radius * 0.32, 0, Math.PI * 2);
+    context.fillStyle = '#ffffff';
+    context.fill();
+    context.beginPath();
+    context.arc(head.x + head.radius * 0.45, head.y - head.radius * 0.25, head.radius * 0.14, 0, Math.PI * 2);
+    context.fillStyle = '#161616';
+    context.fill();
+    context.restore();
+}
+
+// The letter is drawn once into its own canvas, because the stripe cut-outs need transparency and would otherwise
+// erase everything already on the overlay.
+let letterSprite = null;
+
+function createLetterSprite() {
+    const edge = 256;
+    const sprite = document.createElement('canvas');
+    sprite.width = edge;
+    sprite.height = edge;
+    const brush = sprite.getContext('2d');
+    brush.font = '700 270px "IBM Plex Sans", "Arial Black", Arial, sans-serif';
+    brush.textAlign = 'center';
+    brush.textBaseline = 'middle';
+    brush.lineJoin = 'round';
+    brush.lineWidth = 18;
+    brush.strokeStyle = '#ffffff';
+    brush.strokeText('M', edge / 2, edge / 2 + 10);
+    brush.fillStyle = '#0f62fe';
+    brush.fillText('M', edge / 2, edge / 2 + 10);
+    // The IBM logo is built from horizontal stripes, so thin gaps are cut across the letter.
+    brush.globalCompositeOperation = 'destination-out';
+    const stripes = 8;
+    for (let index = 1; index < stripes; index += 1) {
+        brush.fillRect(0, edge * 0.09 + (index * edge * 0.82) / stripes - 2.5, edge, 5);
+    }
+
+    return sprite;
+}
+
+function drawLetterM(context, size) {
+    if (letterSprite === null) {
+        letterSprite = createLetterSprite();
+        void document.fonts?.load('700 270px "IBM Plex Sans"').then(() => {
+            letterSprite = createLetterSprite();
+        });
+    }
+    context.drawImage(letterSprite, -size / 2, -size / 2, size, size);
 }
 
 function createGrainTile() {

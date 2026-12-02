@@ -1,0 +1,109 @@
+/* Kiosk lock, see christmas-lock.js */
+.ck-locked,
+.ck-locked body {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-x pan-y;
+  overscroll-behavior: none;
+}
+
+.ck-locked .adminshortcut {
+  display: none !important;
+}
+
+.ck-locked a[href^='http'],
+.ck-locked a[href*='/login'],
+.ck-locked a[href*='/admin'] {
+  pointer-events: none;
+  cursor: default;
+}
+
+.ck-dialog {
+  width: min(92vw, 26rem);
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #161616;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.5);
+}
+
+.ck-dialog::backdrop {
+  background: rgba(0, 17, 65, 0.8);
+}
+
+.ck-title {
+  margin: 0 0 1rem;
+  font-size: 1.4rem;
+}
+
+.ck-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.75rem;
+  border: 2px solid #8d8d8d;
+  border-radius: 0.5rem;
+  font: inherit;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.ck-message {
+  min-height: 1.4rem;
+  margin: 0.5rem 0;
+  color: #da1e28;
+  font-size: 0.95rem;
+}
+
+.ck-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.ck-button {
+  padding: 0.6rem 1rem;
+  border: 1px solid #8d8d8d;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #161616;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ck-button--primary {
+  border-color: #0f62fe;
+  background: #0f62fe;
+  color: #fff;
+}
+
+.ck-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ck-panel {
+  position: fixed;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.75rem;
+  background: rgba(0, 17, 65, 0.92);
+  color: #fff;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 0.85rem;
+}
+
+.ck-panel .ck-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.ck-panel .ck-button {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.8rem;
+}

@@ -139,6 +139,10 @@ function start() {
                     event.stopPropagation();
                 }
             } else if (state.view === 'intro') {
+                // An open dialog, for example the password prompt of the kiosk lock, gets all keys for itself.
+                if (document.querySelector('dialog[open]')) {
+                    return;
+                }
                 const handled = intro.handleKey(event);
                 if (handled) {
                     event.preventDefault();

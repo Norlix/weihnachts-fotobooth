@@ -10,11 +10,14 @@
  *   t     seconds per picture, default 6
  *   p     seconds between checks for new pictures, default 10
  *   wall  show the photo wall after this many pictures, 0 switches it off, default 7
+ *   c     address of the challenge portal. Its pictures join the show, every one of them shows a code to vote for it and
+ *         the booth pictures show a code to join in
  *   back  address to open on Esc
  */
 (() => {
     const parameters = new URLSearchParams(location.search);
     const manifestUrl = parameters.get('m');
+    const portalBase = (parameters.get('c') ?? '').replace(/\/+$/, '');
     const clamp = (value, min, max) => Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
     const SHOW_MS = clamp(Number(parameters.get('t') ?? 6), 3, 30) * 1000;
     const POLL_MS = clamp(Number(parameters.get('p') ?? 10), 5, 120) * 1000;
@@ -47,7 +50,6 @@
     let lastUrl = null;
     let slidesSinceWall = 0;
     let slideIndex = 0;
-    let firstPoll = true;
     let paused = false;
     let timer = null;
     let current = null;
@@ -70,44 +72,84 @@
         $('empty').style.display = known.size ? 'none' : '';
     }
 
+    async function loadBoothImages() {
+        const response = await fetch(manifestUrl, { cache: 'no-store' });
+        if (response.status === 403 && !manifestUrl.includes('X-Amz-')) {
+            throw new Error('Anmeldung nötig');
+        }
+        if (!response.ok) {
+            throw new Error('HTTP ' + response.status);
+        }
+        const manifest = await response.json();
+
+        return (manifest.images ?? []).map((image) => ({ url: image.url, added: image.added, source: 'booth' }));
+    }
+
+    async function loadChallengeImages() {
+        const response = await fetch(`${portalBase}/api/manifest`, { cache: 'no-store' });
+        if (!response.ok) {
+            throw new Error('HTTP ' + response.status);
+        }
+        const manifest = await response.json();
+
+        return (manifest.images ?? []).map((image) => ({
+            url: image.imageUrl,
+            added: Math.floor(image.createdAt / 1000),
+            source: 'challenge',
+            category: image.categoryTitle,
+            caption: image.caption,
+            voteUrl: image.voteUrl
+        }));
+    }
+
+    // Every source is kept up to date on its own. When one fails, its pictures stay and the others carry on.
+    const sources = [];
+    if (manifestUrl) {
+        sources.push({ name: 'booth', load: loadBoothImages, loaded: false });
+    }
+    if (portalBase) {
+        sources.push({ name: 'challenge', load: loadChallengeImages, loaded: false });
+    }
+
+    function merge(source, images) {
+        const urls = new Set();
+        for (const image of images) {
+            urls.add(image.url);
+            if (!known.has(image.url)) {
+                const entry = { ...image, isNew: source.loaded };
+                known.set(image.url, entry);
+                if (entry.isNew) {
+                    fresh.push(entry);
+                }
+            }
+        }
+        for (const [url, entry] of [...known]) {
+            if (entry.source === source.name && !urls.has(url)) {
+                known.delete(url);
+            }
+        }
+        bag = bag.filter((entry) => known.has(entry.url));
+        source.loaded = true;
+    }
+
     async function poll() {
-        if (!manifestUrl) {
+        if (sources.length === 0) {
             $('emptyHint').textContent = 'Die Adresse des Manifests fehlt. Die Seite mit ?m=<Adresse> öffnen.';
             return;
         }
-        try {
-            // No cache buster in the address, a signed link must stay exactly as it was created.
-            const response = await fetch(manifestUrl, { cache: 'no-store' });
-            if (response.status === 403 && !manifestUrl.includes('X-Amz-')) {
-                throw new Error('Anmeldung nötig');
+        let failure = null;
+        for (const source of sources) {
+            try {
+                // No cache buster in the address, a signed link must stay exactly as it was created.
+                merge(source, await source.load());
+            } catch (error) {
+                failure = error;
             }
-            if (!response.ok) {
-                throw new Error('HTTP ' + response.status);
-            }
-            const manifest = await response.json();
-            const urls = new Set();
-            for (const image of manifest.images ?? []) {
-                urls.add(image.url);
-                if (!known.has(image.url)) {
-                    const entry = { url: image.url, added: image.added, isNew: !firstPoll };
-                    known.set(image.url, entry);
-                    if (entry.isNew) {
-                        fresh.push(entry);
-                    }
-                }
-            }
-            for (const url of [...known.keys()]) {
-                if (!urls.has(url)) {
-                    known.delete(url);
-                }
-            }
-            bag = bag.filter((entry) => known.has(entry.url));
-            firstPoll = false;
-            setState('');
-            updateCount();
-        } catch (error) {
-            setState(error.message === 'Anmeldung nötig' ? 'Anmeldung nötig' : 'Verbindung unterbrochen, die vorhandenen Bilder laufen weiter');
         }
+        setState(
+            failure === null ? '' : failure.message === 'Anmeldung nötig' ? 'Anmeldung nötig' : 'Verbindung unterbrochen, die vorhandenen Bilder laufen weiter'
+        );
+        updateCount();
     }
 
     function nextEntry() {
@@ -167,6 +209,83 @@
         }
     }
 
+    /* ---------- Codes next to the pictures ---------- */
+    const SVG = 'http://www.w3.org/2000/svg';
+    const codeCache = new Map();
+
+    // The code is built from the module matrix with DOM calls, which keeps the page free of inline markup.
+    function codeElement(text) {
+        if (typeof qrcode === 'undefined') {
+            return null;
+        }
+        let drawing = codeCache.get(text);
+        if (!drawing) {
+            const code = qrcode(0, 'L');
+            code.addData(text);
+            code.make();
+            const count = code.getModuleCount();
+            let path = '';
+            for (let row = 0; row < count; row += 1) {
+                for (let column = 0; column < count; column += 1) {
+                    if (code.isDark(row, column)) {
+                        path += `M${column} ${row}h1v1h-1z`;
+                    }
+                }
+            }
+            drawing = { count, path };
+            codeCache.set(text, drawing);
+        }
+        const svg = document.createElementNS(SVG, 'svg');
+        svg.setAttribute('viewBox', `0 0 ${drawing.count} ${drawing.count}`);
+        svg.setAttribute('shape-rendering', 'crispEdges');
+        const modules = document.createElementNS(SVG, 'path');
+        modules.setAttribute('d', drawing.path);
+        modules.setAttribute('fill', '#001141');
+        svg.append(modules);
+
+        return svg;
+    }
+
+    function textElement(tag, className, text) {
+        const element = document.createElement(tag);
+        element.className = className;
+        element.textContent = text;
+
+        return element;
+    }
+
+    // Challenge pictures show their category, the story and a code to vote. Booth pictures invite to join in.
+    function sideColumn(entry) {
+        if (!portalBase) {
+            return null;
+        }
+        const challenge = entry.source === 'challenge';
+        const code = codeElement(challenge ? entry.voteUrl : `${portalBase}/`);
+        const side = document.createElement('aside');
+        side.className = 'side';
+        side.append(textElement('div', 'kicker', 'Foto Challenge'));
+        side.append(textElement('div', 'title', challenge ? entry.category : 'Mach mit und gewinne einen Preis'));
+        if (challenge && entry.caption) {
+            const caption = textElement('p', 'caption', entry.caption);
+            // Stories can be up to 400 characters, so longer ones are set smaller to show them completely.
+            caption.style.fontSize = entry.caption.length > 320 ? '1.65vh' : entry.caption.length > 200 ? '1.9vh' : '2.3vh';
+            side.append(caption);
+        }
+        if (code) {
+            const card = document.createElement('div');
+            card.className = 'code';
+            card.append(code, textElement('span', 'label', challenge ? 'Jetzt abstimmen' : 'Foto hochladen und abstimmen'));
+            side.append(card);
+        }
+
+        return side;
+    }
+
+    // Long stories get time to be read.
+    function readingBonus(entry) {
+        return entry.source === 'challenge' ? Math.min(8000, (entry.caption?.length ?? 0) * 40) : 0;
+    }
+
     function show(entry, image) {
         const back = front === -1 ? 0 : 1 - front;
         const layer = layers[back];
@@ -174,7 +293,7 @@
         const entrance = ENTRANCES[slideIndex % ENTRANCES.length];
         slideIndex += 1;
         const duration = fresh.length >= 3 ? RUSH_MS : SHOW_MS;
-        const holdMs = duration + (entry.isNew ? NEW_BONUS_MS : 0);
+        const holdMs = duration + (entry.isNew ? NEW_BONUS_MS : 0) + readingBonus(entry);
 
         root.style.setProperty('--show-ms', `${holdMs}ms`);
         layer.className = 'layer';
@@ -193,6 +312,11 @@
         photo.style.setProperty('--kb-origin', variant.origin);
         frame.append(photo);
         layer.append(ambient, frame);
+        const side = sideColumn(entry);
+        if (side) {
+            layer.classList.add('with-side');
+            layer.append(side);
+        }
         if (entry.isNew) {
             const badge = document.createElement('div');
             badge.className = 'badge';

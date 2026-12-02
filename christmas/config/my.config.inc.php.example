@@ -49,6 +49,8 @@ return [
         'slideshow_bucket' => 'BUCKET-FUER-DIASHOW',
         // Leer lassen bei einem privaten Bucket. Dann sind alle Links signiert und laufen nach höchstens 7 Tagen ab.
         'public_base_url' => '',
+        // Adresse des Portals der Fotochallenge (christmas/challenge-portal). Leer lassen, wenn es nicht genutzt wird.
+        'portal_url' => '',
         'retention_days' => 7,
     ],
     'qr' => ['custom_text' => true, 'text' => 'QR-Code scannen und das Foto auf dem Handy speichern.'],

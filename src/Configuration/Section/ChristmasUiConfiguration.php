@@ -14,6 +14,18 @@ final class ChristmasUiConfiguration
             ->children()
                 ->booleanNode('enabled')->defaultValue(false)->end()
                 ->booleanNode('protect_viewer')->defaultValue(false)->end()
+                ->booleanNode('kiosk_lock')->defaultValue(false)->end()
+                ->integerNode('kiosk_unlock_minutes')
+                    ->defaultValue(15)
+                    ->min(1)
+                    ->max(240)
+                    ->beforeNormalization()
+                        ->ifString()
+                        ->then(function (string $value): int {
+                            return intval($value);
+                        })
+                        ->end()
+                    ->end()
                 ->scalarNode('title')->defaultValue('IBM Muccenter Christmas Fotobooth')->end()
                 ->integerNode('idle_minutes')
                     ->defaultValue(5)

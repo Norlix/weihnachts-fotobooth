@@ -1,0 +1,192 @@
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-weight: 400;
+  src: url('/fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-weight: 600;
+  src: url('/fonts/ibm-plex-sans-latin-600-normal.woff2') format('woff2');
+}
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body {
+  margin: 0;
+  background: #e0e0e0;
+  color: #001141;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: #161616;
+  color: #fff;
+  font-size: 0.9rem;
+}
+
+.toolbar button {
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: 6px;
+  background: #0f62fe;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  width: 210mm;
+  height: 297mm;
+  margin: 8mm auto;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 2mm 8mm rgba(0, 0, 0, 0.3);
+  break-after: page;
+}
+
+.sheet header {
+  padding: 16mm 18mm 12mm;
+  background: linear-gradient(135deg, #001141, #0f62fe);
+  color: #fff;
+}
+
+.sheet .kicker {
+  font-size: 5mm;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f1c21b;
+}
+
+.sheet h1 {
+  margin: 3mm 0 2mm;
+  font-size: 14mm;
+  line-height: 1.05;
+}
+
+.sheet .description {
+  margin: 0;
+  font-size: 6mm;
+  line-height: 1.3;
+  opacity: 0.92;
+}
+
+.sheet .codes {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8mm;
+  padding: 6mm 18mm;
+}
+
+.sheet .codes.pair {
+  flex-direction: row;
+  gap: 10mm;
+}
+
+.sheet .code {
+  padding: 6mm;
+  border: 0.6mm solid #001141;
+  border-radius: 5mm;
+  background: #fff;
+  text-align: center;
+}
+
+.sheet .code svg {
+  display: block;
+  width: 104mm;
+  height: 104mm;
+}
+
+.sheet .codes.pair .code svg {
+  width: 68mm;
+  height: 68mm;
+}
+
+.sheet .code .label {
+  display: block;
+  margin-top: 4mm;
+  font-size: 7mm;
+  font-weight: 600;
+}
+
+.sheet .code .address {
+  display: block;
+  margin-top: 1.5mm;
+  font-size: 3.2mm;
+  opacity: 0.6;
+  word-break: break-all;
+}
+
+.sheet footer {
+  padding: 8mm 18mm 12mm;
+  border-top: 0.5mm solid #c6c6c6;
+  font-size: 5mm;
+  line-height: 1.4;
+}
+
+.sheet footer ol {
+  display: flex;
+  gap: 6mm;
+  margin: 0 0 4mm;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.sheet footer li {
+  flex: 1;
+  counter-increment: step;
+  font-weight: 600;
+}
+
+.sheet footer li::before {
+  content: counter(step);
+  display: inline-block;
+  width: 8mm;
+  height: 8mm;
+  margin-right: 2mm;
+  border-radius: 50%;
+  background: #0f62fe;
+  color: #fff;
+  line-height: 8mm;
+  text-align: center;
+}
+
+.sheet footer p {
+  margin: 0;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .toolbar {
+    display: none;
+  }
+
+  .sheet {
+    margin: 0;
+    box-shadow: none;
+  }
+}
