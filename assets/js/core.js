@@ -262,11 +262,13 @@ const photoBooth = (function () {
                 photoboothTools.console.logDev('Preview: core: stop at ' + stop);
                 const startTime = performance.now();
                 const targetTime = startTime + seconds * 1000;
+                const offsetMs = Math.round((seconds % 1) * 1000);
                 let lastSecondShown = null;
 
                 const tick = () => {
                     const now = performance.now();
-                    const remainingSeconds = Math.ceil((targetTime - now) / 1000);
+                    // A fractional part (e.g. 6.5 s) is spent after the last number, so the display starts at 6.
+                    const remainingSeconds = Math.ceil((targetTime - now - offsetMs) / 1000);
 
                     // Only update when we moved to the next integer second
                     if (remainingSeconds !== lastSecondShown) {
@@ -298,17 +300,18 @@ const photoBooth = (function () {
                             photoboothPreview.stopPreview();
                         }
 
-                        // after 1 is faded out, on second 0
-                        if (remainingSeconds <= 0) {
-                            photoboothTools.console.log('Countdown finished.');
-                            api.countdown.destroy();
-                            resolve();
-
-                            return;
-                        }
                     }
 
-                    if (remainingSeconds > 0) {
+                    // after 1 is faded out, on second 0
+                    if (now >= targetTime) {
+                        photoboothTools.console.log('Countdown finished.');
+                        api.countdown.destroy();
+                        resolve();
+
+                        return;
+                    }
+
+                    if (now < targetTime) {
                         if (typeof window.requestAnimationFrame === 'function') {
                             window.requestAnimationFrame(tick);
                         } else {
@@ -558,6 +561,9 @@ const photoBooth = (function () {
                     countdownTime = config.picture.cntdwn_time;
                     break;
             }
+
+            // The photo countdown is always 6.5 seconds, displayed from 6 down to 1.
+            countdownTime = 6.5;
 
             let maxGetMediaRetry = Math.max(countdownTime - 1, 0);
             if (config.commands.preview_kill && maxGetMediaRetry > 0) {
@@ -1354,7 +1360,8 @@ const photoBooth = (function () {
         open: (filename) => {
             api.shareDialog.close();
 
-            const timeoutMs = parseInt(config.slideshowshare.timeout, 10) * 1000;
+            // The consent question stays open for a fixed 60 seconds.
+            const timeoutMs = 60000;
             const element = document.createElement('dialog');
             element.classList.add('dialog', 'dialog--share', 'rotarygroup');
 
@@ -1371,7 +1378,11 @@ const photoBooth = (function () {
                       .replace('%provider%', config.cloud.provider_name)
                       .replace('%days%', String(config.cloud.retention_days))
                 : photoboothTools.getTranslation('shareHint');
-            message.append(question, hint);
+            const preview = document.createElement('img');
+            preview.classList.add('dialog-share-photo');
+            preview.src = environment.publicFolders.images + '/' + filename;
+            preview.alt = '';
+            message.append(preview, question, hint);
             element.appendChild(message);
 
             const countdown = document.createElement('div');

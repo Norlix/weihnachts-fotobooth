@@ -113,6 +113,15 @@
   gap: 1.25rem;
 }
 
+.dialog-share-photo {
+  display: block;
+  max-width: 100%;
+  max-height: 45dvh;
+  margin: 0 auto;
+  object-fit: contain;
+  border-radius: 0.5rem;
+}
+
 .dialog-title {
   font-size: clamp(1.6rem, 4vh, 2.4rem);
   font-weight: 700;
